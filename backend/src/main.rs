@@ -8,6 +8,10 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 mod upload;
 mod files;
+mod ws;
+
+use std::sync::Arc;
+use tokio::sync::broadcast;
 
 #[tokio::main]
 async fn main() {
@@ -19,6 +23,10 @@ async fn main() {
         .with(tracing_subscriber::fmt::layer())
         .init();
 
+    // Create a broadcast channel
+    let (tx, _rx) = broadcast::channel(100);
+    let app_state = Arc::new(ws::AppState { tx });
+
     // Serve static files from the "dist" directory
     let serve_dir = ServeDir::new("dist")
         .fallback(ServeFile::new("dist/index.html"));
@@ -28,6 +36,8 @@ async fn main() {
         .route("/api/upload", axum::routing::post(upload::upload_handler))
         .route("/api/files", axum::routing::get(files::list_files_handler))
         .route("/api/files/{filename}", axum::routing::get(files::download_file_handler))
+        .route("/ws", axum::routing::get(ws::ws_handler))
+        .with_state(app_state)
         .fallback_service(get_service(serve_dir));
 
     // Run it

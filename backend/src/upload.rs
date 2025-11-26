@@ -14,7 +14,14 @@ pub struct FileMetadata {
     pub size: u64,
 }
 
-pub async fn upload_handler(mut multipart: Multipart) -> impl IntoResponse {
+use axum::extract::State;
+use std::sync::Arc;
+use crate::ws::AppState;
+
+pub async fn upload_handler(
+    State(state): State<Arc<AppState>>,
+    mut multipart: Multipart,
+) -> impl IntoResponse {
     let mut uploaded_files = Vec::new();
 
     while let Some(field) = multipart.next_field().await.unwrap_or(None) {
@@ -55,9 +62,9 @@ pub async fn upload_handler(mut multipart: Multipart) -> impl IntoResponse {
         return (StatusCode::BAD_REQUEST, "No files uploaded").into_response();
     }
 
-    // For now, just return the first one or list? 
-    // Spec says "Return JSON metadata". Let's return the list.
-    // But to keep it simple and match typical single-upload expectation, let's return the first one or the list.
-    // Let's return the list for robustness.
+    // Broadcast event
+    // We could send the whole file list, but for now just a simple notification
+    let _ = state.tx.send("file_added".to_string());
+
     Json(uploaded_files).into_response()
 }
