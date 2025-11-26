@@ -71,8 +71,12 @@ export const FileList = () => {
                     <TableBody>
                         {files.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={3} className="text-center text-muted-foreground">
-                                    No files shared yet.
+                                <TableCell colSpan={3} className="text-center py-10 text-muted-foreground">
+                                    <div className="flex flex-col items-center gap-2">
+                                        <File className="h-8 w-8 opacity-50" />
+                                        <p>No files shared yet.</p>
+                                        <p className="text-xs">Upload a file to get started.</p>
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         ) : (

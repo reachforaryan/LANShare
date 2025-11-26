@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 export const useWebSocket = (url) => {
     const [lastMessage, setLastMessage] = useState(null);
+    const [isConnected, setIsConnected] = useState(false);
     const ws = useRef(null);
 
     useEffect(() => {
@@ -11,6 +12,7 @@ export const useWebSocket = (url) => {
 
             socket.onopen = () => {
                 console.log('WebSocket connected');
+                setIsConnected(true);
             };
 
             socket.onmessage = (event) => {
@@ -19,6 +21,7 @@ export const useWebSocket = (url) => {
 
             socket.onclose = () => {
                 console.log('WebSocket disconnected, retrying...');
+                setIsConnected(false);
                 setTimeout(connect, 3000);
             };
 
@@ -37,5 +40,5 @@ export const useWebSocket = (url) => {
         };
     }, [url]);
 
-    return { lastMessage };
+    return { lastMessage, isConnected };
 };

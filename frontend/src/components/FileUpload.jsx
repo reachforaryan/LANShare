@@ -43,6 +43,12 @@ export const FileUpload = () => {
 
         setUploading(false);
         setProgress(0);
+        // Note: react-dropzone doesn't expose a clear method directly easily without a ref or controlled input.
+        // But since we are just processing 'acceptedFiles' which is an event argument, we don't need to clear it.
+        // However, the visual preview (if we had one) would need clearing.
+        // Since we don't show a preview list, just the dropzone, we are good.
+        // But let's add a small delay before resetting progress to 0 for better UX.
+        setTimeout(() => setProgress(0), 1000);
     }, []);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });

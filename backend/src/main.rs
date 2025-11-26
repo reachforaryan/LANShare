@@ -38,6 +38,7 @@ async fn main() {
         .route("/api/files/{filename}", axum::routing::get(files::download_file_handler))
         .route("/ws", axum::routing::get(ws::ws_handler))
         .with_state(app_state)
+        .layer(tower_http::limit::RequestBodyLimitLayer::new(10 * 1024 * 1024 * 1024)) // 10GB
         .fallback_service(get_service(serve_dir));
 
     // Run it
