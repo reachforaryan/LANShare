@@ -25,5 +25,5 @@ backend/dist/
 *.swo
 
 # # Project Specific
-# Context/
+Context/
 # Tests/

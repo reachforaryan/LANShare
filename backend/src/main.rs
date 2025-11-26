@@ -7,6 +7,7 @@ use tower_http::services::{ServeDir, ServeFile};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 mod upload;
+mod files;
 
 #[tokio::main]
 async fn main() {
@@ -25,6 +26,8 @@ async fn main() {
     // Build our application with a route
     let app = Router::new()
         .route("/api/upload", axum::routing::post(upload::upload_handler))
+        .route("/api/files", axum::routing::get(files::list_files_handler))
+        .route("/api/files/{filename}", axum::routing::get(files::download_file_handler))
         .fallback_service(get_service(serve_dir));
 
     // Run it
