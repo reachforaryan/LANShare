@@ -26,3 +26,14 @@ A lightweight LAN-only file sharing and messaging web application.
 ## Development
 - **Frontend**: `cd frontend && npm run dev`
 - **Backend**: `cd backend && cargo run`
+
+## How to Use (Cross-Device)
+1.  **Connect to Wi-Fi**: Ensure both your Computer (Server) and Mobile Device are on the **same Wi-Fi network**.
+2.  **Find Computer IP**:
+    -   **Mac**: System Settings -> Wi-Fi -> Details -> IP Address (e.g., `192.168.1.5`).
+    -   **Terminal**: Run `ipconfig getifaddr en0`.
+3.  **Start Server**: Run `cd backend && cargo run` on your computer.
+4.  **Access on Mobile**: Open your mobile browser and go to `http://<YOUR_IP>:8080` (e.g., `http://192.168.1.5:8080`).
+5.  **Share**:
+    -   Upload a file from your computer -> It appears instantly on your phone.
+    -   Upload a file from your phone -> It appears instantly on your computer.

@@ -44,6 +44,26 @@ async fn main() {
     // Run it
     let addr = SocketAddr::from(([0, 0, 0, 0], 8080));
     tracing::info!("listening on {}", addr);
+
+    // Initialize mDNS
+    let mdns = mdns_sd::ServiceDaemon::new().expect("Failed to create mDNS daemon");
+    let service_type = "_lanshare._tcp.local.";
+    let instance_name = "LANShare";
+    let host_name = format!("{}.local.", instance_name);
+    let port = 8080;
+    let properties = [("version", "1.0")];
+
+    let my_service = mdns_sd::ServiceInfo::new(
+        service_type,
+        instance_name,
+        &host_name,
+        "", // ip address (optional, daemon handles it)
+        port,
+        &properties[..],
+    ).expect("Failed to create service info");
+
+    mdns.register(my_service).expect("Failed to register mDNS service");
+    tracing::info!("mDNS service registered: {} ({})", instance_name, service_type);
     
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
